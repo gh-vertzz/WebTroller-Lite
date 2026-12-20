@@ -9,10 +9,12 @@
 })();
 
 const wtDeep = () => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; return a; };   /* the focused element, also inside a component's shadow DOM */
+/* a game frame that is fullscreen while WebTroller sits on top of it (in a dialog) does not have the focus: it is the frame that fills the whole screen */
+const wtFsFrame = () => { try { if (document.visibilityState !== "visible") return false; const a = Math.max(innerWidth, innerHeight), b = Math.min(innerWidth, innerHeight), c = Math.max(screen.width, screen.height), d = Math.min(screen.width, screen.height); return a >= c * .85 && b >= d * .85; } catch (e) { return false; } };
 (() => {
   if (window === top) return;
   chrome.runtime.onMessage.addListener((m) => {
-    if (!m || !m.emu || !document.hasFocus()) return;
+    if (!m || !m.emu || !(document.hasFocus() || wtFsFrame())) return;
     const a = document.activeElement;
     if (a && /^i?frame$/i.test(a.tagName)) return;          /* a frame inside this one has the focus */
     try {

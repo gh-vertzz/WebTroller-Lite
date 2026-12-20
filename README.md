@@ -270,7 +270,7 @@ Chrome on Android cannot run extensions. Use Kiwi Browser or Firefox.</p>
 
 <ul>
 <li><strong>Name</strong>, <strong>Icon</strong>, <strong>Shape</strong> (Square, Wide, Circle, Oval), <strong>Color</strong> (swatches or a custom color) and <strong>Size</strong>. Borders and captions are turned on or off for the whole layout with the <strong>Borders</strong> and <strong>Captions</strong> buttons in the editor bar.</li>
-<li><strong>Icon:</strong> pick from <strong>430 built-in icons</strong> in 12 groups (Arrows, Controller, Movement, Combat, Vehicle, Items, Media, Basketball, Ball Sports, Racket &amp; Paddle, Water &amp; Boat, Fitness &amp; Outdoor), or choose <strong>No Icon (Use Label)</strong> to show the button's name instead. Icons are vector (SVG), so they stay sharp at any size.</li>
+<li><strong>Icon:</strong> pick from <strong>508 built-in icons</strong> in 10 groups (Arrows, Controller, Movement, Combat, Vehicle, Items, Media, Sports, Water &amp; Boat, Fitness &amp; Outdoor), or choose <strong>No Icon (Use Label)</strong> to show the button's name instead. Icons are vector (SVG), so they stay sharp at any size.</li>
 <li><strong>This button presses:</strong> opens <strong>Choose Input</strong> (below).</li>
 <li><strong>Duplicate</strong> and <strong>Delete</strong> are at the bottom.</li>
 </ul>

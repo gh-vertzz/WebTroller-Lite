@@ -5,10 +5,20 @@ const api = typeof browser !== "undefined" ? browser : chrome;
 const KEY = "wtTabs";
 
 const getTabs = async () => (await api.storage.session.get(KEY))[KEY] || {};
-async function patch(id, p) {
-  const t = await getTabs();
-  if (p === null) delete t[id]; else t[id] = Object.assign(t[id] || {}, p);
-  await api.storage.session.set({ [KEY]: t });
+/* Changes to the saved tab state run one after another (a late message from a WebTroller that is closing can no longer write over, or bring back, the state of a tab),
+   and only opening the tab (which sets "hidden") creates an entry: the other messages just update a tab that is already open. */
+let patchQ = Promise.resolve();
+function patch(id, p) {
+  patchQ = patchQ.then(async () => {
+    const t = await getTabs();
+    if (p === null) delete t[id];
+    else {
+      if (!t[id] && p.hidden === undefined) return;
+      t[id] = Object.assign(t[id] || {}, p);
+    }
+    await api.storage.session.set({ [KEY]: t });
+  }).catch(() => {});
+  return patchQ;
 }
 async function inject(id) {
   try { await api.scripting.executeScript({ target: { tabId: id }, files: ["content.js"] }); } catch (e) {}
@@ -18,7 +28,7 @@ async function inject(id) {
 async function toggle(tab) {
   if (!tab || tab.id == null) return;
   const state = (await getTabs())[tab.id];
-  if (!state) { await patch(tab.id, { hidden: false }); await inject(tab.id); return; }
+  if (!state || state.hidden === undefined) { await patch(tab.id, { hidden: false }); await inject(tab.id); return; }   /* not open on this tab: one tap opens it */
   const hidden = !state.hidden;
   await patch(tab.id, { hidden });
   await inject(tab.id);
@@ -51,6 +61,7 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
   if (m.wt === "pw") { Promise.resolve(api.tabs.sendMessage(id, { wtPw: !!m.on })).catch(() => {}); return; }   /* the eye button: every frame of the tab hears it, the one with the focus answers */
   if (m.wt === "fv") { Promise.resolve(api.tabs.sendMessage(id, { wtFv: m.v }, { frameId: 0 })).catch(() => {}); return; }   /* a text field in a frame reports its text and caret to the overlay */
   if (m.wtVol !== undefined) { Promise.resolve(api.tabs.sendMessage(id, { wtVol: m.wtVol })).catch(() => {}); return; }   /* volume: every frame of the tab */
+  if (m.wt === "gone") { const c = typeof pings !== "undefined" && pings.get(id); if (c) { c.abort(); pings.delete(id); } patch(id, null); return; }   /* the other WebTroller took over this tab: forget it, so a reload does not open this one again */
   if (m.wt === "hello") { getTabs().then((t) => reply(t[id] || { hidden: false })); return true; }
   if (m.wt === "state") {
     const p = {};
